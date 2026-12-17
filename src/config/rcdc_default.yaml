@@ -1,0 +1,68 @@
+project_name: R-CDC
+run_name: rcdc_ffpp
+run_dir: runs/rodc
+throw_exception_if_run_exists: true
+seed: 42
+
+backbone: CLIP_L_14
+pretrained_model_path: weights/clip-vit-large-patch14
+image_size: 224
+peft:
+  enabled: true
+  lora:
+    enabled: true
+    rank: 16
+    alpha: 32
+    dropout: 0.1
+    bias: "none"
+    target_modules: [q_proj, v_proj]
+feature_dim: 1024
+num_id_atoms: 1024
+num_art_atoms: 256
+ista_steps: 8
+top_k: 10
+use_mlp: false
+lambda_id: 0.1
+lambda_art: 0.05
+lambda_sparse_loss: 0.01
+lambda_ortho: 0.1
+focal_alpha: 0.5
+focal_gamma: 2.0
+silence_weight: 1.0
+push_margin: 4.0
+lambda_push: 1.5
+hpf_weight: 2.0
+bce_weight: 1.0
+phase2_start_epoch: 5  # Zero-based. Joint training starts in the sixth epoch.
+
+batch_size: 32
+mini_batch_size: 32
+max_epochs: 15
+sft_learning_rate: 0.0001
+weight_decay: 0.0001
+precision: 16-mixed
+devices: [0]
+num_workers: 4
+
+trn_h5_path: data/h5/train.h5
+val_h5_path: data/h5/val.h5
+tst_h5_path: data/h5/test.h5
+trn_files:
+  - data/splits/train/DF.txt
+  - data/splits/train/F2F.txt
+  - data/splits/train/FS.txt
+  - data/splits/train/NT.txt
+  - data/splits/train/real.txt
+val_files:
+  - data/splits/val/DF.txt
+  - data/splits/val/F2F.txt
+  - data/splits/val/FS.txt
+  - data/splits/val/NT.txt
+  - data/splits/val/real.txt
+tst_files:
+  FFpp:
+    - data/splits/test/DF.txt
+    - data/splits/test/F2F.txt
+    - data/splits/test/FS.txt
+    - data/splits/test/NT.txt
+    - data/splits/test/real.txt
